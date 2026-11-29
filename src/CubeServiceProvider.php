@@ -22,6 +22,12 @@ class CubeServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'cube');
+
+        if (class_exists(\Livewire\Blaze\Blaze::class)) {
+            \Livewire\Blaze\Blaze::optimize()
+                ->in(__DIR__.'/../resources/views/components')
+                ->in(__DIR__.'/../resources/views/components/social', memo: true);
+        }
         $this->bootHeadDefaults();
 
         $this->publishes([
