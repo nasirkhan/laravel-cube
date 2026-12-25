@@ -2,35 +2,10 @@
 
 @php
     if (!$optimized) {
-        $permissions = [];
-        if ($item->permissions && is_array($item->permissions)) {
-            $permissions = $item->permissions;
-        } elseif ($item->permissions && is_string($item->permissions)) {
-            $permissions = [$item->permissions];
+        // Delegate to the model's single source of truth for permission + role checking
+        if (!$item->userCanSee(auth()->user())) {
+            return;
         }
-
-        $canSee = true;
-        if (!empty($permissions)) {
-            $canSee = false;
-            foreach ($permissions as $permission) {
-                if (auth()->check() && auth()->user()->can($permission)) {
-                    $canSee = true;
-                    break;
-                }
-            }
-        }
-
-        if (empty($permissions) && $item->roles && is_array($item->roles) && !empty($item->roles)) {
-            $canSee = false;
-            if (auth()->check()) {
-                foreach ($item->roles as $role) {
-                    if (auth()->user()->hasRole($role)) { $canSee = true; break; }
-                }
-            }
-        }
-
-        if ($item->is_public) $canSee = true;
-        if (!$canSee) return;
     }
 
     $url = '#';
